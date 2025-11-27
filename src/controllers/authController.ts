@@ -23,6 +23,10 @@ export const signupController = async (req: Request, res: Response) => {
 
     const user = await createUser(parsed.data);
 
+    if (!user) {
+      throw new Error("Failed to create user");
+    }
+
     const token = generateJWT(user.id);
 
     return res.cookie("token", token, COOKIE_OPTIONS).status(201).json({

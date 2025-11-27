@@ -8,10 +8,14 @@ export const createUser = async (user: SignupType) => {
   });
   const createdAt = new Date();
 
-  await pool.query(
+  const result = await pool.query(
     "INSERT INTO users (id, name, email, password, created_at) VALUES ($1, $2, $3, $4, $5)",
     [id, user.name, user.email, hash, createdAt],
   );
+
+  if (result.rowCount === 0) {
+    return false;
+  }
 
   return { id, name: user.name, email: user.email };
 };
