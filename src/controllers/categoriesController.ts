@@ -1,6 +1,9 @@
 import { type Request, type Response } from "express";
 import { createCategorySchema } from "../schemas/categoriesSchema";
-import { createCategoryService } from "../services/categoriesServices";
+import {
+  createCategoryService,
+  getAllCategoriesFromUser,
+} from "../services/categoriesServices";
 
 export const createCategoryController = async (req: Request, res: Response) => {
   try {
@@ -19,11 +22,37 @@ export const createCategoryController = async (req: Request, res: Response) => {
       userId,
     });
 
+    if (!category) {
+      throw new Error("Failed to create category");
+    }
+
     return res
       .status(201)
       .json({ message: "Category created successfully", category });
   } catch (error) {
     console.log(error);
     res.status(500).json({ error: "Category instance creation failed" });
+  }
+};
+
+export const getAllCategoriesController = async (
+  req: Request,
+  res: Response,
+) => {
+  try {
+    const userId = (req as any).user.id;
+
+    const categories = await getAllCategoriesFromUser(userId);
+
+    if (categories.length === 0) {
+      return res.status(404).json({ message: "No categories found" });
+    }
+
+    return res
+      .status(200)
+      .json({ message: "Categories retrieved successfully", categories });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ error: "Failed to retrieve categories" });
   }
 };
